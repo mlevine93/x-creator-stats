@@ -78,7 +78,7 @@
 
   function initControls() {
     // Hero metadata
-    document.getElementById("meta-anchor").textContent = DATA.meta.anchorEndEt;
+    document.getElementById("meta-anchor").textContent = DATA.meta.anchorEndEt + ". End of all time windows, separate from capture times.";
     document.getElementById("meta-capture").textContent = DATA.meta.captureRangeEt || "Unavailable";
     const filterToggle = document.getElementById("filter-toggle");
     filterToggle.addEventListener("click", function () {
@@ -87,12 +87,28 @@
       document.getElementById("filter-body").classList.toggle("is-open", open);
       updateFilterToggle();
     });
-    document.getElementById("meta-coverage").textContent = DATA.meta.coverageStartEt + " to " + DATA.meta.anchorEndEt;
+    const gc = DATA.meta.groupCoverage;
+    if (gc) {
+      const lineHtml = function (lines) {
+        return lines.map(function (line) { return "<span class='meta-line'>" + esc(line) + "</span>"; }).join("");
+      };
+      document.getElementById("meta-coverage").innerHTML = lineHtml(gc.coverageLines);
+      document.getElementById("meta-capture").innerHTML =
+        (gc.captureNote ? "<span class='meta-line'>" + esc(gc.captureNote) + "</span>" : "") + lineHtml(gc.captureLines);
+    } else {
+      document.getElementById("meta-coverage").textContent = DATA.meta.coverageStartEt + " to " + DATA.meta.anchorEndEt;
+    }
     document.getElementById("meta-roster").textContent =
       DATA.meta.original50Count + " original + " + DATA.meta.expansionCount + " Expansion";
-    document.getElementById("meta-120").textContent = DATA.meta.backfill120Complete
-      ? "Complete"
-      : "Pending (days 91 to 120 not pulled yet)";
+    if (gc) {
+      document.getElementById("meta-120").innerHTML = gc.status120Lines.map(function (line) {
+        return "<span class='meta-line'>" + esc(line) + "</span>";
+      }).join("");
+    } else {
+      document.getElementById("meta-120").textContent = DATA.meta.backfill120Complete
+        ? "Complete"
+        : "Pending (days 91 to 120 not pulled yet)";
+    }
     document.getElementById("hero-scope-badge").textContent = DATA.meta.totalTracked + " TRACKED CREATORS";
 
     // Window buttons
@@ -104,6 +120,10 @@
       btn.className = "ctrl-btn" + (d === STATE.window ? " active" : "") + (!w.complete ? " pending-tab" : "");
       btn.dataset.window = d;
       btn.textContent = w.complete ? (d + " DAY") : (d + " DAY (PENDING)");
+      if (w.complete && w.includedCount < w.totalTrackedCount) {
+        btn.textContent += " (" + w.includedCount + " of " + w.totalTrackedCount + ")";
+        btn.title = w.includedCount + " of " + w.totalTrackedCount + " tracked creators cover this full window";
+      }
       btn.addEventListener("click", function () {
         STATE.window = d;
         syncButtonGroup("window-buttons", "window", d);
@@ -440,15 +460,22 @@
     btn.textContent = (open ? "Hide filters" : "Show filters") + " (" + STATE.window + " day, " + metricDef(STATE.metric).short.toLowerCase() + ", " + cat + ")";
   }
 
+  function creatorListHtml(title, handles) {
+    if (!handles.length) return "";
+    return "<details class='creator-list'><summary>" + esc(title) + " (" + handles.length + ")</summary>" +
+      "<p>" + handles.map(function (h) { return "@" + esc(h); }).join(", ") + "</p></details>";
+  }
+
   function coverageHtml(cov) {
     if (!cov) return "";
-    const list = function (hs) {
-      return hs.length ? hs.map(function (h) { return "@" + esc(h); }).join(", ") : "None";
-    };
-    return "<div class='coverage-label'>" + esc(cov.label) + "</div>" +
-      "<details><summary>Included and left out</summary>" +
-      "<p><strong>Included (" + cov.included.length + "):</strong> " + list(cov.included) + "</p>" +
-      "<p><strong>Left out for coverage (" + cov.excluded.length + "):</strong> " + list(cov.excluded) + "</p></details>";
+    const range = cov.label.indexOf(" with full post coverage from ");
+    const period = range >= 0 ? " Full coverage from " + cov.label.slice(range + " with full post coverage from ".length) : "";
+    const summary = range >= 0
+      ? cov.included.length + " of " + cov.totalTrackedCount + " creators included, " + cov.excluded.length + " left out."
+      : cov.label;
+    return "<div class='coverage-label'>" + esc(summary + period) + "</div>" +
+      creatorListHtml("Show included creators", cov.included) +
+      creatorListHtml("Show creators left out", cov.excluded);
   }
 
   function changeBadge(ch) {
@@ -484,10 +511,13 @@
     const win = DATA.windows[STATE.window];
     const rows = getFilteredRows();
 
-    document.getElementById("hero-window-badge").textContent = win.label.toUpperCase() + " WINDOW";
-    document.getElementById("standings-badge").textContent = win.label.toUpperCase();
-    document.getElementById("heatmap-badge").textContent = win.label.toUpperCase();
-    document.getElementById("playercard-badge").textContent = win.label.toUpperCase();
+    const windowBadge = win.label.toUpperCase() + (win.complete && win.includedCount < win.totalTrackedCount
+      ? " | " + win.includedCount + " OF " + win.totalTrackedCount + " CREATORS" : "");
+    document.getElementById("hero-window-badge").textContent = win.label.toUpperCase() + " WINDOW" +
+      (win.complete && win.includedCount < win.totalTrackedCount ? " | " + win.includedCount + " OF " + win.totalTrackedCount + " CREATORS" : "");
+    document.getElementById("standings-badge").textContent = windowBadge;
+    document.getElementById("heatmap-badge").textContent = windowBadge;
+    document.getElementById("playercard-badge").textContent = windowBadge;
 
     renderCoverageBanner(win, rows);
     renderScoreboardTiles(win, rows);
@@ -503,23 +533,34 @@
 
   function renderCoverageBanner(win, rows) {
     const el = document.getElementById("coverage-banner");
-    const scope = "<div class='coverage-scope'>" + esc(fmtInt(DATA.meta.totalTracked) + " of " + fmtInt(DATA.meta.plannedCreators) + " planned creators tracked. Tracked creators, not all of X. Deleted posts can remain in cached totals until a later re-pull or reconciliation.") + "</div>";
+    const scope = "<div class='coverage-scope'>" + esc(fmtInt(DATA.meta.totalTracked) + " creators tracked. Next milestone: " + fmtInt(DATA.meta.plannedCreators) + " creators, on the way to " + fmtInt(DATA.meta.longTermCreators) + ". Tracked creators, not all of X. Deleted posts can remain in cached totals until a later re-pull or reconciliation.") + "</div>";
     if (!win.complete) {
       el.className = "coverage-banner warn";
       el.innerHTML = "<strong>" + esc(win.label.toUpperCase()) + " WINDOW INCOMPLETE:</strong> " + esc(win.incompleteNote) + scope;
       return;
     }
     const excluded = win.excludedForCoverage || [];
-    let html = "<strong>WINDOW COVERAGE (" + esc(win.label.toUpperCase()) + "):</strong> " +
-      esc(win.startEt) + " to " + esc(win.endEt) + ". " +
-      "<strong>" + win.includedCount + " of " + win.totalTrackedCount + " tracked creators</strong> cover this full window (" +
-      rows.length + " match active filters).";
-    if (excluded.length > 0) {
-      const list = excluded.map(function (e) {
-        return "@" + e.handle + " (" + e.reason + ")";
-      }).join(", ");
-      html += " <strong>Excluded for coverage (" + excluded.length + "):</strong> " + esc(list) + ".";
+    let html = "<div class='coverage-main'><span><strong>" + esc(win.label.toUpperCase()) + " COVERAGE:</strong> " +
+      win.includedCount + " of " + win.totalTrackedCount + " creators included, " + excluded.length +
+      " left out. " + rows.length + " match active filters.</span>";
+    const included = DATA.creators.filter(function (c) { return !!win.creatorStats[c.handle]; }).map(function (c) { return c.handle; });
+    html += "<details class='coverage-toggle'><summary>Creator lists</summary>" +
+      "<div class='coverage-expanded'><p>Window: " + esc(win.startEt) + " to " + esc(win.endEt) + ". Only creators covering this full window are included.</p>";
+    if (excluded.length) {
+      const origExcluded = excluded.filter(function (e) { return e.isOriginal50; }).length;
+      const expExcluded = excluded.length - origExcluded;
+      const reasons = new Map();
+      excluded.forEach(function (e) {
+        if (!reasons.has(e.reason)) reasons.set(e.reason, []);
+        reasons.get(e.reason).push("@" + e.handle);
+      });
+      html += "<p><strong>Left out (" + excluded.length + "):</strong> " + origExcluded + " original, " + expExcluded + " expansion.</p>";
+      reasons.forEach(function (handles, reason) {
+        html += "<p class='coverage-reason'>" + esc(reason) + "</p>";
+        html += "<ul class='creator-list-items'>" + handles.map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("") + "</ul>";
+      });
     }
+    html += creatorListHtml("Show included creators", included) + "</div></details></div>";
     el.className = "coverage-banner" + (excluded.length > 0 ? " warn" : "");
     el.innerHTML = html + scope;
   }
@@ -580,6 +621,10 @@
     let noteText = "Ranked by " + mDef.label.toLowerCase() + " in the " + win.label + " window (" + STATE.postType + " posts). ";
     if (win.hasPriorMovement && mDef.type === "int") {
       noteText += "Movement compares against the prior non-overlapping " + win.label + " period.";
+      const priorCount = Object.keys(win.priorStats || {}).length;
+      if (priorCount < win.includedCount) {
+        noteText += " " + priorCount + " of " + win.includedCount + " creators in this window cover that prior period. Movement is unavailable for creators without prior coverage.";
+      }
     } else if (win.priorMovementNote) {
       noteText += win.priorMovementNote;
     } else {
@@ -588,7 +633,7 @@
     note.textContent = noteText;
 
     if (rows.length === 0) {
-      tbody.innerHTML = "<tr><td colspan='9'><div class='empty-state'>No tracked creators match the active filters. Try clearing Category, Group, Follower Size, or Search.</div></td></tr>";
+      tbody.innerHTML = "<tr><td colspan='9'><div class='empty-state'>" + (win.includedCount < win.totalTrackedCount ? "This " + esc(win.label) + " window includes only creators who cover the full window. " : "") + "No tracked creators match the active filters. Try clearing Category, Group, Follower Size, or Search.</div></td></tr>";
       return;
     }
 
@@ -754,7 +799,7 @@
             "<div class='pc-handle'>@" + esc(row.handle) + "</div>" +
             "<div class='tile-sub'>" + esc(c.category) + " | " + (c.isOriginal50 ? "Original 50" : "Expansion") + " | " + fmtInt(c.followers) + " followers</div>" +
           "</div>" +
-          "<div class='pc-window-box'>" + esc(win.startEt) + " to " + esc(win.endEt) + "</div>" +
+          "<div class='pc-window-box'>" + esc(win.startEt) + " to " + esc(win.endEt) + "<br>Recorded post coverage for @" + esc(c.handle) + ": " + esc(c.coverageStartEt) + " to " + esc(c.coverageEndEt) + "</div>" +
         "</div>" +
         "<div class='pc-stats-grid'>" +
           "<div class='pc-stat-tile featured'>" +
@@ -916,6 +961,8 @@
     tbody.innerHTML = DATA.categories.map(function (cat) {
       const catCreators = DATA.creators.filter(function (c) { return c.category === cat.name; });
       let posts = 0, replies = 0, bookmarks = 0, topH = "None yet", topR = -1;
+      const coveredInCategory = catCreators.filter(function (c) { return !!(win.complete && win.creatorStats[c.handle]); }).length;
+      const noCoverage = catCreators.length > 0 && coveredInCategory === 0;
       if (win.complete) {
         catCreators.forEach(function (c) {
           const st = win.creatorStats[c.handle] && win.creatorStats[c.handle][pt];
@@ -930,14 +977,18 @@
         ? "<span class='move-badge move-up'>" + esc(cat.gapNote) + "</span>"
         : "<span class='move-badge move-even'>No checked creators yet (0 of " + cat.targetSlots + ")</span>";
 
+      const value = function (n) {
+        if (noCoverage) return "Unavailable";
+        return win.complete && cat.checkedCount > 0 ? fmtInt(n) : "0";
+      };
       return "<tr>" +
         "<td><strong>" + esc(cat.name) + "</strong></td>" +
         "<td class='col-num'>" + cat.checkedCount + " / " + cat.targetSlots + "</td>" +
-        "<td class='col-num'>" + (win.complete && cat.checkedCount > 0 ? fmtInt(posts) : "0") + "</td>" +
-        "<td class='col-num'>" + (win.complete && cat.checkedCount > 0 ? fmtInt(replies) : "0") + "</td>" +
-        "<td class='col-num'>" + (win.complete && cat.checkedCount > 0 ? fmtInt(bookmarks) : "0") + "</td>" +
-        "<td>" + esc(cat.checkedCount > 0 && win.complete ? topH : "Pending discovery") + "</td>" +
-        "<td>" + statusHtml + "</td>" +
+        "<td class='col-num'>" + value(posts) + "</td>" +
+        "<td class='col-num'>" + value(replies) + "</td>" +
+        "<td class='col-num'>" + value(bookmarks) + "</td>" +
+        "<td>" + esc(noCoverage ? "Unavailable for this window" : (cat.checkedCount > 0 && win.complete ? topH : "Pending discovery")) + "</td>" +
+        "<td>" + statusHtml + (catCreators.length ? "<div style='margin-top:5px;font-size:12px'>" + coveredInCategory + " of " + catCreators.length + " cover the " + esc(win.label) + " window</div>" : "") + "</td>" +
       "</tr>";
     }).join("");
   }
@@ -1156,7 +1207,7 @@
         "No tracked creators match the active creator filters.") + "</div></td></tr>";
       missing.innerHTML =
         (rows.length > 25 ? "<p>Showing " + shown.length + " of " + rows.length + " creators with comparable counts. <button type='button' class='ctrl-btn' id='fg-more'>" + (STATE.fgAll ? "Show top 25" : "Show all") + "</button></p>" : "") +
-        ((view.missing || []).length ? "<details><summary>" + view.missing.length + " creators without comparable counts</summary><p>" + view.missing.map(function (h) { return "@" + esc(h); }).join(", ") + "</p></details>" : "");
+        ((view.missing || []).length ? "<details class='creator-list'><summary>" + view.missing.length + " creators without comparable counts</summary><p>" + view.missing.map(function (h) { return "@" + esc(h); }).join(", ") + "</p></details>" : "");
       const more = document.getElementById("fg-more");
       if (more) more.addEventListener("click", function () { STATE.fgAll = !STATE.fgAll; renderFollowerGrowth(); });
     } else {
@@ -1164,7 +1215,7 @@
       note.textContent = selectionText + (ws ? ws.note : ((fg.note || "Follower growth snapshots are not available yet."))) +
         " Unavailable for all " + selected.creatorCount + " filtered creators. " + (fg.caveat || "") + missingText;
       tbody.innerHTML = "<tr><td colspan='7'><div class='empty-state'>Unavailable. No comparable dated follower counts for this period.</div></td></tr>";
-      missing.innerHTML = "";
+      missing.innerHTML = creatorListHtml("Show creators without comparable counts", selected.missing);
     }
 
     const er = (fg.expansionRows || []).filter(function (r) { return selected.allowed.has(r.handle); });
@@ -1177,10 +1228,11 @@
           sorted(er).map(rowHtml).join("") + "</tbody></table></div>";
       }
       if (ew.length) {
-        html += "<p class='panel-note' style='margin-top:10px'>Growth unavailable until a second dated count is recorded: " +
+        html += "<details class='creator-list' style='margin-top:10px'><summary>Growth unavailable for " + ew.length +
+          " creators until a second dated count is recorded</summary><p>" +
           ew.map(function (e) {
             return "@" + esc(e.handle) + (e.followers !== null ? " (" + fmtInt(e.followers) + " on " + esc(e.capturedEt) + ")" : " (no dated count)");
-          }).join(", ") + "</p>";
+          }).join(", ") + "</p></details>";
       }
       expansion.innerHTML = html + "</div>";
     } else {
@@ -1189,10 +1241,14 @@
   }
 
   function renderMethodologyFooter() {
+    const gc = DATA.meta.groupCoverage;
     document.getElementById("method-footer").textContent =
-      "Point-in-time snapshot, does not update automatically yet | Window end: " + DATA.meta.anchorEndEt + " | Posts captured: " + (DATA.meta.captureRangeEt || "Unavailable") + " | Post history start: " + DATA.meta.coverageStartEt +
-      " | Follower snapshot: " + (DATA.meta.followerSnapshotEt || "Unavailable") +
-      " | Scope: " + DATA.meta.totalTracked + " of " + DATA.meta.plannedCreators + " planned creators tracked, not all of X.";
+      "Point-in-time snapshot, does not update automatically yet | Window end: " + DATA.meta.anchorEndEt +
+      " | " + (gc ? gc.captureSummary : "Posts captured: " + (DATA.meta.captureRangeEt || "Unavailable")) +
+      " | Post coverage: " + (gc ? gc.coverageSummary : DATA.meta.coverageStartEt + " to " + DATA.meta.anchorEndEt) +
+      (gc ? " | 120 day status: " + gc.status120Lines.join(" ") : "") +
+      " | Main follower snapshot: " + (DATA.meta.followerSnapshotEt || "Unavailable") +
+      " | Scope: " + DATA.meta.totalTracked + " creators tracked. Next milestone: " + DATA.meta.plannedCreators + " creators, on the way to " + DATA.meta.longTermCreators + ". Tracked creators, not all of X.";
   }
 
   initControls();
