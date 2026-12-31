@@ -3,475 +3,71 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>X Creator Stats League</title>
+  <title>Leaderboards | X Creator Stats</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./styles.css">
 </head>
-<body>
-  <div class="page-wrap">
-    <!-- BROADCAST TOP HEADER -->
-    <header class="broadcast-hero">
-      <div class="hero-top">
-        <div class="hero-brand">
-          <div class="kicker">CREATOR STANDINGS</div>
-          <h1>X CREATOR STATS LEAGUE</h1>
-          <p class="hero-sub">Tracked creators, not all of X. Original and quote posts aggregated by window, category, and post type.</p>
+<body data-page="leaderboards">
+  <div class="wrap">
+    <header class="site-header">
+      <div class="header-top">
+        <div>
+          <div class="brand-kicker">X CREATOR STATS</div>
+          <h1 class="site-title">X Creator Stats</h1>
+          <p class="site-sub">Tracked creators, not all of X. Public metrics and links only. No ads.</p>
         </div>
-        <div class="hero-badges">
-          <span class="badge-yellow" id="hero-window-badge">30 DAY WINDOW</span>
-          <span class="badge-outline" id="hero-scope-badge">50 TRACKED CREATORS</span>
+        <div class="status-box">
+          <div class="status-line" id="snapshot-time">Snapshot captured Dec 31, 2026, 8:06 AM ET. Not refreshed automatically yet.</div>
         </div>
       </div>
-      <div class="snapshot-notice" id="snapshot-notice" role="note" aria-label="Snapshot notice">
-          <strong class="snapshot-title">POINT-IN-TIME SNAPSHOT</strong>
-          <p><strong>This site does not update automatically yet.</strong> Different groups were captured at different times. Posts captured: Original 50: Dec 29, 2026, 3:16 PM ET to 7:35 PM ET. 113 expansion creators: Dec 29, 2026, 7:36 PM ET to 8:12 PM ET.</p>
-          <p>120 day post coverage: Complete for the original 50. Not included: 113 expansion creators have only 7 days of post coverage.</p>
-          <p>Main follower counts last captured: Dec 29, 2026, 4:56 PM ET.</p>
-          <p><strong>163 creators tracked. Next milestone: 250 creators, on the way to 500. Tracked creators, not all of X.</strong></p>
-          <p><strong>Deleted posts can remain in cached totals until a later re-pull or reconciliation.</strong></p>
-        </div>
-      <div class="hero-meta-strip" id="hero-meta-strip">
-        <div class="meta-cell"><span class="meta-k">WINDOW END</span><span class="meta-v" id="meta-anchor">Loading...</span></div>
-        <div class="meta-cell"><span class="meta-k">POSTS CAPTURED</span><span class="meta-v" id="meta-capture">Loading...</span></div>
-        <div class="meta-cell"><span class="meta-k">POST COVERAGE</span><span class="meta-v" id="meta-coverage">Loading...</span></div>
-        <div class="meta-cell"><span class="meta-k">ROSTER BREAKDOWN</span><span class="meta-v" id="meta-roster">Loading...</span></div>
-        <div class="meta-cell"><span class="meta-k">120 DAY STATUS</span><span class="meta-v" id="meta-120">Loading...</span></div>
-      </div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="./index.html">Leaderboards</a>
+        <a class="nav-link" href="./creators.html">Creators</a>
+        <a class="nav-link" href="./history.html">History</a>
+        <a class="nav-link" href="./methods.html">Methods</a>
+      </nav>
     </header>
-
-    <!-- JUMP NAV -->
-    <nav class="jump-nav" aria-label="Section navigation">
-      <a href="#standings">Standings</a>
-      <a href="#heatmap">KPI Heat Map</a>
-      <a href="#player-card">Player Card</a>
-      <a href="#weekly-trend">Weekly Trend</a>
-      <a href="#streaks">Hot &amp; Cold</a>
-      <a href="#divisions">Categories &amp; Sports</a>
-      <a href="#trends">Trend Analytics</a>
-      <a href="#followers">Follower Growth</a>
-      <a href="#methodology">Methodology</a>
-    </nav>
-
-    <!-- FILTER CONTROL DECK -->
-    <section class="control-deck" aria-label="Tracker filters">
-      <button type="button" id="filter-toggle" class="ctrl-btn filter-toggle" aria-expanded="false" aria-controls="filter-body">Show filters (30 day)</button>
-      <div id="filter-body" class="filter-body">
-      <div class="deck-row">
-        <div class="control-group">
-          <label class="control-label">TIME WINDOW</label>
-          <div class="btn-row" id="window-buttons" role="group" aria-label="Time window"></div>
-        </div>
-        <div class="control-group">
-          <label class="control-label">POST TYPE</label>
-          <div class="btn-row" id="posttype-buttons" role="group" aria-label="Post type">
-            <button type="button" class="ctrl-btn active" data-posttype="all">All Posts</button>
-            <button type="button" class="ctrl-btn" data-posttype="original">Original Only</button>
-            <button type="button" class="ctrl-btn" data-posttype="quote">Quote Only</button>
-          </div>
-        </div>
-        <div class="control-group">
-          <label class="control-label">COMPARISON GROUP</label>
-          <div class="btn-row" id="group-buttons" role="group" aria-label="Comparison group">
-            <button type="button" class="ctrl-btn active" data-group="all">All Tracked</button>
-            <button type="button" class="ctrl-btn" data-group="original50">Original 50</button>
-            <button type="button" class="ctrl-btn" data-group="expansion">Expansion</button>
-          </div>
-        </div>
+    <div id="app-error" class="notice-bar" style="display:none;"></div>
+    <main>
+      <section id="home-kpis" class="kpi-grid"></section>
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title" id="board-title">Leaderboards</h2>
+        <p class="panel-note" id="board-rule"></p>
+        <p class="panel-note" id="board-capture-time"></p>
       </div>
-
-      <div class="deck-row deck-selects">
-        <div class="control-group">
-          <label class="control-label" for="metric-select">RANKING METRIC</label>
-          <select id="metric-select" class="ctrl-select"></select>
-        </div>
-        <div class="control-group">
-          <label class="control-label" for="category-select">CATEGORY</label>
-          <select id="category-select" class="ctrl-select"></select>
-        </div>
-        <div class="control-group">
-          <label class="control-label" for="followers-select">FOLLOWER SIZE</label>
-          <select id="followers-select" class="ctrl-select">
-            <option value="all">All Sizes</option>
-            <option value="under100k">Under 100K</option>
-            <option value="100k-500k">100K to 500K</option>
-            <option value="500k-1m">500K to 1M</option>
-            <option value="1m+">1M+</option>
-          </select>
-        </div>
-        <div class="control-group">
-          <label class="control-label" for="search-input">CREATOR SEARCH</label>
-          <input id="search-input" class="ctrl-input" type="search" placeholder="Search @handle or category">
-        </div>
-        <div class="control-group reset-wrap">
-          <label class="control-label">&nbsp;</label>
-          <button type="button" id="reset-filters" class="ctrl-btn reset-btn">Reset Filters</button>
-        </div>
+      <select id="category-filter" class="select" aria-label="Filter by category"></select>
+    </div>
+    <div class="controls-row" id="window-buttons" aria-label="Time window"></div>
+    <div class="controls-row" id="board-buttons" aria-label="Leaderboard metric"></div>
+    <div id="window-notice" class="notice-bar" style="display:none;"></div>
+    <div id="board-chart" class="chart-list"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="num">#</th>
+            <th>Creator</th>
+            <th>Category</th>
+            <th class="num">Metric</th>
+            <th>Details</th>
+            <th>Link</th>
+          </tr>
+        </thead>
+        <tbody id="board-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+    </main>
+    <footer class="site-footer">
+      <div>
+        <div><strong>Stats from public posts on X. Not affiliated with or endorsed by X.</strong></div>
+        <div>Run by Mack Levine (@Mack_Levine_)</div>
       </div>
-
-      <div class="deck-row sports-subrow hidden" id="sports-subrow">
-        <div class="control-group">
-          <label class="control-label" for="sport-select">SPORT</label>
-          <select id="sport-select" class="ctrl-select"></select>
-        </div>
-        <div class="control-group">
-          <label class="control-label" for="role-select">SPORTS ROLE</label>
-          <select id="role-select" class="ctrl-select"></select>
-        </div>
-      </div>
-
-      <div class="category-pills" id="category-pills" aria-label="Quick category segments"></div>
-      <p class="mobile-category-note" id="mobile-category-note"><a href="#divisions">See all 19 categories and coverage gaps</a></p>
-      </div>
-    </section>
-
-    <!-- COVERAGE & STATUS BANNER -->
-    <div id="coverage-banner" class="coverage-banner"></div>
-
-    <div class="filter-note scoreboard-filter-note"><strong>Scoreboard filters:</strong> Uses all main filters to select creators, time window and post type. The most bookmarks tile always shows bookmarks.</div>
-    <!-- SCOREBOARD KPI TILES -->
-    <section class="scoreboard-tiles" id="scoreboard-tiles" aria-label="Window summary"></section>
-
-    <!-- 1. LEAGUE STANDINGS & RANK MOVEMENT -->
-    <section class="panel" id="standings">
-      <div class="panel-header">
-        <div>
-          <div class="panel-kicker">X LEAGUE STANDINGS</div>
-          <h2>LEAGUE STANDINGS &amp; RANK MOVEMENT</h2>
-        </div>
-        <span class="badge-yellow" id="standings-badge">30 DAY</span>
-      </div>
-      <div class="panel-body">
-        <div class="filter-note"><strong>Filters used:</strong> Uses all main filters: time window, post type, comparison group, ranking metric, category, follower size, creator search, and Sports sport and role.</div>
-        <p class="panel-note" id="standings-note"></p>
-        <div class="table-wrap">
-          <table class="board-table" id="standings-table">
-            <thead>
-              <tr>
-                <th class="col-rank">RANK</th>
-                <th class="col-move">MOVE</th>
-                <th class="col-creator">CREATOR</th>
-                <th class="col-cat">CATEGORY</th>
-                <th class="col-bar">METRIC BAR</th>
-                <th class="col-num" id="th-primary">REPLIES</th>
-                <th class="col-num">POSTS</th>
-                <th class="col-num" id="th-secondary">BOOKMARKS</th>
-                <th class="col-link">TOP POST</th>
-              </tr>
-            </thead>
-            <tbody id="standings-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. KPI HEAT MAP -->
-    <section class="panel" id="heatmap">
-      <div class="panel-header">
-        <div>
-          <div class="panel-kicker">MULTI-METRIC EFFICIENCY</div>
-          <h2>KPI HEAT MAP</h2>
-        </div>
-        <span class="badge-yellow" id="heatmap-badge">30 DAY</span>
-      </div>
-      <div class="panel-body">
-        <div class="filter-note"><strong>Separate view:</strong> All main filters choose and order the top 20 creators shown. Those 20 creators set the high and low thresholds. The columns always show the same KPIs, regardless of the selected ranking metric.</div>
-        <p class="panel-note">Top quartile in the active view is marked green (&#9650; HIGH) and bottom quartile is marked red (&#9660; LOW). Ratio metrics include posts with at least 50 likes or 1,000 views.</p>
-        <div class="table-wrap">
-          <table class="board-table heatmap-table" id="heatmap-table">
-            <thead>
-              <tr>
-                <th>RANK</th>
-                <th>CREATOR</th>
-                <th class="col-num">REPLIES</th>
-                <th class="col-num">BOOKMARKS</th>
-                <th class="col-num">VIEWS</th>
-                <th class="col-num">BMK / LIKE</th>
-                <th class="col-num">REP / LIKE</th>
-                <th class="col-num">REP / 1K VIEWS</th>
-              </tr>
-            </thead>
-            <tbody id="heatmap-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. CREATOR PLAYER CARD -->
-    <section class="panel" id="player-card">
-      <div class="panel-header">
-        <div>
-          <div class="panel-kicker">X LEAGUE PLAYER SPOTLIGHT</div>
-          <h2>CREATOR PLAYER CARD</h2>
-        </div>
-        <span class="badge-yellow" id="playercard-badge">30 DAY</span>
-      </div>
-      <div class="panel-body">
-        <div class="filter-note"><strong>Separate view:</strong> All main filters determine which creators are listed, their order, and the ranks and shares on the card. The stat tiles show fixed metrics for the selected time window and post type. The 12 week chart always shows the selected creator's replies for original and quote posts combined, and only when that creator covers all 84 days.</div>
-        <div class="player-picker-row">
-          <label for="player-select" class="picker-label">Select creator:</label>
-          <select id="player-select" class="ctrl-select player-select"></select>
-        </div>
-        <div id="player-card-content"></div>
-      </div>
-    </section>
-
-    <!-- 4. WEEKLY TREND CHART -->
-    <section class="panel" id="weekly-trend">
-      <div class="panel-header">
-        <div>
-          <div class="panel-kicker">12 WEEK TRAJECTORY</div>
-          <h2>WEEKLY REPLIES TREND (TOP 5 IN VIEW)</h2>
-        </div>
-        <span class="badge-yellow">12 WEEKS</span>
-      </div>
-      <div class="panel-body">
-        <div class="filter-note"><strong>Separate view:</strong> All main filters choose the top five creators who cover all 84 days. The chart always plots weekly replies over the latest 12 weeks, combining original and quote posts. The plotted values do not use the selected time window, post type or ranking metric.</div>
-        <p class="panel-note">Weekly replies received across the 12 most recent 7 day buckets. Week 12 (rightmost) contains the newest posts and is still accumulating engagement.</p>
-        <div id="weekly-coverage" class="coverage-detail"></div>
-        <div id="weekly-trend-chart" class="chart-box"></div>
-      </div>
-    </section>
-
-    <!-- 5. HOT & COLD STREAKS -->
-    <section class="panel" id="streaks">
-      <div class="panel-header">
-        <div>
-          <div class="panel-kicker">MOMENTUM REPORT</div>
-          <h2>HOT &amp; COLD STREAKS (SETTLED WEEKS)</h2>
-        </div>
-        <span class="badge-yellow">SETTLED WEEKS</span>
-      </div>
-      <div class="panel-body">
-        <div class="filter-note"><strong>Separate view:</strong> Uses none of the main filters. Shows the biggest changes in replies across all tracked creators with full coverage of the 21 days through the window end, comparing the two settled weeks. Combines original and quote posts.</div>
-        <p class="panel-note" id="streaks-note"></p>
-        <div id="streaks-coverage" class="coverage-detail"></div>
-        <div class="two-col" id="streaks-grid"></div>
-      </div>
-    </section>
-
-    <!-- 6. CATEGORY & DIVISION STANDINGS + SPORTS GAPS -->
-    <section class="panel" id="divisions">
-      <div class="panel-header">
-        <div>
-          <div class="panel-kicker">19 CATEGORY EXPANSION TRACKER</div>
-          <h2>CATEGORY &amp; DIVISION STANDINGS</h2>
-        </div>
-        <span class="badge-yellow" id="divisions-badge">19 CATEGORIES</span>
-      </div>
-      <div class="panel-body">
-        <div class="filter-note"><strong>Separate view:</strong> The category table uses only the time window and post type filters. Every category is shown, and the top creator in each category is ranked by replies. Checked creator counts include the full roster. Comparison group, ranking metric, category, follower size, creator search, sport and role do not apply.</div>
-        <p class="panel-note">All 19 planned categories for the next milestone of 250 tracked creators, on the way to 500. Category slots below refer to the 250 creator milestone. Categories without checked creators yet are labeled openly rather than hidden.</p>
-        <div class="table-wrap">
-          <table class="board-table" id="divisions-table">
-            <thead>
-              <tr>
-                <th>CATEGORY</th>
-                <th class="col-num">CHECKED / 250 MILESTONE</th>
-                <th class="col-num">POSTS</th>
-                <th class="col-num">REPLIES</th>
-                <th class="col-num">BOOKMARKS</th>
-                <th>TOP CREATOR IN WINDOW</th>
-                <th>COVERAGE STATUS</th>
-              </tr>
-            </thead>
-            <tbody id="divisions-tbody"></tbody>
-          </table>
-        </div>
-
-        <div class="subpanel" id="sports-coverage-panel">
-          <h3>SPORTS COVERAGE &amp; ROLE GAPS</h3>
-<div class="filter-note"><strong>Separate view:</strong> Uses none of the main filters. Counts all tracked Sports creators by sport and role.</div>
-          <p class="panel-note">Tracking breadth across sports and roles (active athletes, former athletes, coaches, reporters, analysts, and fantasy analysts). These counts describe the roster itself, including creators who do not cover the selected time window. Missing sports and roles are listed below.</p>
-          <div class="two-col" id="sports-coverage-grid"></div>
-        </div>
-
-        <div class="subpanel" id="excluded-categories-panel">
-          <h3>CATEGORIES CONSIDERED BUT NOT GIVEN SEPARATE SLOTS</h3>
-<div class="filter-note"><strong>Separate view:</strong> Uses none of the main filters.</div>
-          <div class="table-wrap">
-            <table class="board-table">
-              <thead>
-                <tr>
-                  <th>CATEGORY</th>
-                  <th>STATUS</th>
-                  <th>CRITERIA REASON</th>
-                </tr>
-              </thead>
-              <tbody id="excluded-cats-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. TREND ANALYTICS -->
-    <section class="panel" id="trends">
-      <div class="panel-header">
-        <div>
-          <div class="panel-kicker">LEAGUE TRENDS</div>
-          <h2>TREND ANALYTICS</h2>
-        </div>
-        <span class="badge-yellow">PERIODS VARY BY TREND</span>
-      </div>
-      <div class="panel-body">
-        <div class="filter-note"><strong>Separate view:</strong> Uses none of the main filters. Each trend covers all tracked creators with full post coverage for that trend's own period. Week over week and topic momentum combine original and quote posts. Format split compares the two post types for every window. Category momentum uses its own 7 day or 30 day control.</div>
-        <div class="two-col">
-          <div class="subbox">
-            <h3>WEEK OVER WEEK (W11 VS W12)</h3><div class="filter-note"><strong>Separate view:</strong> Uses none of the main filters. Compares weeks 11 and 12 for all tracked creators covering both weeks, original and quote posts combined.</div>
-            <p class="panel-note" id="wow-note"></p>
-            <div id="wow-coverage" class="coverage-detail"></div>
-            <div class="table-wrap">
-              <table class="board-table">
-                <thead>
-                  <tr><th>MEASURE</th><th class="col-num">PRIOR WK</th><th class="col-num">LATEST WK</th><th class="col-num">CHANGE</th></tr>
-                </thead>
-                <tbody id="wow-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-          <div class="subbox">
-            <h3>ORIGINAL VS QUOTE FORMAT SPLIT</h3><div class="filter-note"><strong>Separate view:</strong> Uses none of the main filters. Shows every time window for all tracked creators covering that window.</div>
-            <p class="panel-note">Share of quote posts and engagement split across each covered window. Each row includes only creators with full coverage for that window.</p>
-            <div id="format-coverage" class="coverage-detail"></div>
-            <div class="table-wrap">
-              <table class="board-table">
-                <thead>
-                  <tr><th>WINDOW</th><th class="col-num">CREATORS</th><th class="col-num">ORIGINAL</th><th class="col-num">QUOTE</th><th class="col-num">QUOTE SHARE</th><th class="col-num">QUOTE REPLIES</th></tr>
-                </thead>
-                <tbody id="format-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div class="subpanel" id="category-momentum">
-          <h3>CATEGORY MOMENTUM</h3><div class="filter-note"><strong>Separate view:</strong> Uses none of the main filters. Uses only the 7 day or 30 day control below, across all categories and tracked creators covering both periods. Combines original and quote posts.</div>
-          <p class="panel-note">Compares two consecutive periods of equal length for the same creators. All trends below use original and quote posts together.</p>
-          <div class="fg-controls"><div class="btn-row" id="catmom-buttons">
-            <button type="button" class="ctrl-btn active" data-catmom="wow7">7 day vs prior 7 day</button>
-            <button type="button" class="ctrl-btn" data-catmom="mom30">30 day vs prior 30 day</button>
-          </div></div>
-          <p class="panel-note" id="catmom-note"></p>
-          <div id="catmom-coverage" class="coverage-detail"></div>
-          <div class="table-wrap">
-            <table class="board-table">
-              <thead><tr><th>CATEGORY</th><th class="col-num">CREATORS</th><th class="col-num">POSTS (PRIOR TO LATEST)</th><th class="col-num">PRIOR REPLIES</th><th class="col-num">LATEST REPLIES</th><th class="col-num">REPLY CHANGE</th><th class="col-num">REPLY SHARE (PRIOR TO LATEST)</th><th class="col-num">BOOKMARKS (PRIOR TO LATEST)</th><th class="col-num">BOOKMARK CHANGE</th></tr></thead>
-              <tbody id="catmom-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="subpanel">
-          <h3>TOPIC MOMENTUM (AGGREGATE COUNTS ONLY)</h3><div class="filter-note"><strong>Separate view:</strong> Uses none of the main filters. Compares the latest two 30 day periods for all tracked creators covering both, original and quote posts combined.</div>
-          <p class="panel-note">Latest 30 days vs prior 30 days across tracked creators. Computed during build as aggregate post counts with no post text published.</p>
-          <div id="topics-coverage" class="coverage-detail"></div>
-          <div class="table-wrap">
-            <table class="board-table">
-              <thead>
-                <tr><th>TOPIC</th><th>SCOPE</th><th class="col-num">PRIOR 30 DAY</th><th class="col-num">LATEST 30 DAY</th><th class="col-num">CHANGE</th><th class="col-num">SHARE OF POSTS</th></tr>
-              </thead>
-              <tbody id="topics-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 8. NET NEW FOLLOWER GROWTH -->
-    <section class="panel" id="followers">
-      <div class="panel-header">
-        <div>
-          <div class="panel-kicker">DATED PROFILE SNAPSHOTS</div>
-          <h2>NET NEW FOLLOWER GROWTH</h2>
-        </div>
-        <span class="badge-yellow" id="fg-badge">ACTUAL PERIOD</span>
-      </div>
-      <div class="panel-body">
-        <div class="filter-note"><strong>Separate view:</strong> Uses comparison group, category, follower size, creator search, and Sports sport and role filters. The main time window selects the matching follower period if available, and you can pick another period below. <strong>Post type and ranking metric do not apply.</strong> Follower growth is based on dated follower counts, not post coverage.</div>
-        <div class="fg-window-grid" id="fg-window-grid"></div>
-        <div class="fg-controls control-group">
-          <label class="control-label" for="fg-period">FOLLOWER GROWTH PERIOD</label>
-          <select id="fg-period" class="ctrl-select player-select">
-            <option value="actual">Actual available period</option>
-            <option value="7">7 day</option>
-            <option value="30">30 day</option>
-            <option value="60">60 day</option>
-            <option value="90">90 day</option>
-            <option value="120">120 day</option>
-          </select>
-        </div>
-        <div class="fg-summary" id="fg-summary" aria-live="polite"></div>
-        <p class="panel-note" id="fg-note"></p>
-        <div class="fg-controls">
-          <div class="btn-row" id="fg-sort-buttons">
-            <button type="button" class="ctrl-btn active" data-fgsort="net">Sort by Net New</button>
-            <button type="button" class="ctrl-btn" data-fgsort="pct">Sort by % Change</button>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table class="board-table">
-            <thead>
-              <tr>
-                <th class="col-rank">RANK</th>
-                <th>CREATOR</th>
-                <th>CATEGORY</th>
-                <th class="col-num">START FOLLOWERS</th>
-                <th class="col-num">END FOLLOWERS</th>
-                <th class="col-num">NET NEW</th>
-                <th class="col-num">% CHANGE</th>
-              </tr>
-            </thead>
-            <tbody id="fg-tbody"></tbody>
-          </table>
-        </div>
-        <div id="fg-missing" class="coverage-detail"></div>
-        <div id="fg-expansion"></div>
-      </div>
-    </section>
-
-    <!-- 9. PUBLIC METHODOLOGY & COVERAGE -->
-    <section class="panel" id="methodology">
-      <div class="panel-header">
-        <div>
-          <div class="panel-kicker">DATA TRANSPARENCY</div>
-          <h2>PUBLIC METHODOLOGY &amp; COVERAGE</h2>
-        </div>
-        <span class="badge-yellow">TRACKED CREATORS ONLY</span>
-      </div>
-      <div class="panel-body">
-        <div class="filter-note"><strong>Separate view:</strong> Uses none of the main filters. Describes all tracked creators.</div>
-        <div class="method-grid">
-          <div class="method-card">
-            <h3>SCOPE &amp; ROSTER</h3>
-            <p>This scoreboard tracks a defined list of individual creators on X, not all of X. The Original 50 creators remain identifiable as a comparison group as expansion creators are added across 19 categories. The next milestone is 250 tracked creators, on the way to 500.</p>
-          </div>
-          <div class="method-card">
-            <h3>INCLUSION RULES</h3>
-            <p>Original posts and quote posts only. Replies, self-thread replies, and reposts are excluded. Older edit versions of edited posts are removed during aggregation. No post-level dataset or post text is published on this site.</p>
-          </div>
-          <div class="method-card">
-            <h3>WINDOW COVERAGE GATING</h3>
-            <p>A creator appears in a 7, 30, 60, 90, or 120 day window only when their recorded post coverage spans that entire window. Creators with shorter coverage are listed as excluded for that window rather than ranked on partial history.</p>
-            <p>Post coverage by group: Original 50: 120 days (Aug 31, 2026, 4:15 PM ET to Dec 29, 2026, 3:15 PM ET). 113 expansion creators: 7 days (Dec 22, 2026, 3:15 PM ET to Dec 29, 2026, 3:15 PM ET). 120 day status: Complete for the original 50. Not included: 113 expansion creators have only 7 days of post coverage.</p>
-          </div>
-          <div class="method-card">
-            <h3>METRIC FORMULAS &amp; CAVEATS</h3>
-            <p>Bookmarks per like and replies per like include only posts with at least 50 likes. Replies per 1,000 views includes only posts with at least 1,000 views. Follower growth uses exact dated profile snapshots only and never estimates missing baselines. Full raw archives remain private offline.</p>
-          </div>
-          <div class="method-card" id="method-snapshot">
-            <h3>SNAPSHOT &amp; DELETED POSTS</h3>
-            <p>This site is a point-in-time snapshot and does not update automatically yet. It changes only when the data is rebuilt and a new version is published. Different groups were captured at different times. Posts captured: Original 50: Dec 29, 2026, 3:16 PM ET to 7:35 PM ET. 113 expansion creators: Dec 29, 2026, 7:36 PM ET to 8:12 PM ET. Deleted posts can remain in cached totals until a later re-pull or reconciliation.</p>
-          </div>
-          <div class="method-card">
-            <h3>FOLLOWER BASELINES &amp; FILTERS</h3>
-            <p>Follower growth uses dated start and end counts only. If those counts are missing, growth is unavailable and is never estimated. The next milestone of 250 tracked creators, on the way to 500, has not been reached yet. Tracked creators are not all of X. Each section says which filters it uses.</p>
-          </div>
-        </div>
-        <div class="method-footer" id="method-footer"></div>
-      </div>
-    </section>
+      <div id="footer-meta">Tracked creators, not all of X. No post text stored on site. No ads.</div>
+    </footer>
   </div>
-
-  <script src="./data/tracker-data.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

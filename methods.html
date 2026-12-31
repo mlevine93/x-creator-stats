@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Methods | X Creator Stats</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-page="methods">
+  <div class="wrap">
+    <header class="site-header">
+      <div class="header-top">
+        <div>
+          <div class="brand-kicker">X CREATOR STATS</div>
+          <h1 class="site-title">X Creator Stats</h1>
+          <p class="site-sub">Tracked creators, not all of X. Public metrics and links only. No ads.</p>
+        </div>
+        <div class="status-box">
+          <div class="status-line" id="snapshot-time">Snapshot captured Dec 31, 2026, 8:06 AM ET. Not refreshed automatically yet.</div>
+        </div>
+      </div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link" href="./index.html">Leaderboards</a>
+        <a class="nav-link" href="./creators.html">Creators</a>
+        <a class="nav-link" href="./history.html">History</a>
+        <a class="nav-link active" href="./methods.html">Methods</a>
+      </nav>
+    </header>
+    <div id="app-error" class="notice-bar" style="display:none;"></div>
+    <main>
+      <section class="panel prose">
+    <h2 class="panel-title" style="margin-bottom:12px;">How These Numbers Work</h2>
+    <p><strong>Tracked creators, not all of X.</strong> Every leaderboard, total and median on this site covers only the creators on our tracked list. It does not measure all of X.</p>
+    <p><strong>Operator and independence.</strong> Run by Mack Levine (@Mack_Levine_). Stats from public posts on X. Not affiliated with or endorsed by X. This site carries no ads.</p>
+    <p><strong>Snapshot.</strong> <span id="methods-snapshot">Snapshot captured Dec 31, 2026, 8:06 AM ET. Not refreshed automatically yet.</span> This time marks the end of the period covered by the snapshot. Count collection finished at Dec 31, 2026, 8:52 AM ET. Older posts keep the counts from when they were last checked.</p>
+    <p><strong>What posts count.</strong> Only active original posts and quote posts are counted. Replies, self thread replies and reposts are excluded.</p>
+    <p><strong>Deleted, unavailable and removed items.</strong> Posts marked deleted, superseded by an edit or unavailable in the latest refresh are filtered out of display at build time, along with any handle or post listed in our removals list. They are left out of every board, total, median and link. Unavailable creators are also hidden from display. Stored history on our backend is never permanently deleted.</p>
+    <p><strong>Time windows and history limits.</strong> The 7 day window covers <span id="methods-all">all tracked</span> creators. The 30 day, 60 day, 90 day and 120 day windows cover the original 50 creators whose history starts Aug 31, 2026. For the <span id="methods-newer">newer</span> creators, history starts Dec 22, 2026 and longer windows show that start date rather than guessing.</p>
+    <p><strong>Follower trends.</strong> Follower counts and net changes use dated snapshots only. Numbers are never estimated between snapshots.</p>
+    <p><strong>Lean public data only.</strong> This site shows public numeric metrics, handles and View on X links only. Post text is never published here.</p>
+  </section>
+    </main>
+    <footer class="site-footer">
+      <div>
+        <div><strong>Stats from public posts on X. Not affiliated with or endorsed by X.</strong></div>
+        <div>Run by Mack Levine (@Mack_Levine_)</div>
+      </div>
+      <div id="footer-meta">Tracked creators, not all of X. No post text stored on site. No ads.</div>
+    </footer>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

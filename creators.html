@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creators | X Creator Stats</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-page="creators">
+  <div class="wrap">
+    <header class="site-header">
+      <div class="header-top">
+        <div>
+          <div class="brand-kicker">X CREATOR STATS</div>
+          <h1 class="site-title">X Creator Stats</h1>
+          <p class="site-sub">Tracked creators, not all of X. Public metrics and links only. No ads.</p>
+        </div>
+        <div class="status-box">
+          <div class="status-line" id="snapshot-time">Snapshot captured Dec 31, 2026, 8:06 AM ET. Not refreshed automatically yet.</div>
+        </div>
+      </div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link" href="./index.html">Leaderboards</a>
+        <a class="nav-link active" href="./creators.html">Creators</a>
+        <a class="nav-link" href="./history.html">History</a>
+        <a class="nav-link" href="./methods.html">Methods</a>
+      </nav>
+    </header>
+    <div id="app-error" class="notice-bar" style="display:none;"></div>
+    <main>
+      <section id="directory-panel" class="panel">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title">All Tracked Creators</h2>
+        <p class="panel-note" id="creator-count">Loading creators...</p>
+        <p class="panel-note" id="dir-capture-time"></p>
+      </div>
+    </div>
+    <div class="controls-row">
+      <input id="creator-search" class="input" type="search" placeholder="Search handle or category..." aria-label="Search creators">
+      <select id="creator-cat" class="select" aria-label="Filter by category"></select>
+      <select id="creator-sort" class="select" aria-label="Sort creators">
+        <option value="bookmarks7d">Sort: 7 day bookmarks</option>
+        <option value="likes7d">Sort: 7 day likes</option>
+        <option value="views7d">Sort: 7 day views</option>
+        <option value="followers">Sort: Followers</option>
+        <option value="followerNet">Sort: Follower change</option>
+        <option value="handle">Sort: Handle A to Z</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Creator</th>
+            <th>Category</th>
+            <th>History Starts</th>
+            <th class="num">Followers</th>
+            <th class="num">Net Change</th>
+            <th class="num">7 day Posts</th>
+            <th class="num">7 day Bookmarks</th>
+            <th class="num">7 day Median Likes</th>
+          </tr>
+        </thead>
+        <tbody id="creators-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="profile-panel" style="display:none;">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title" id="prof-handle">@creator</h2>
+          <p class="panel-note" id="prof-sub"></p>
+          <p class="panel-note" id="prof-capture-time"></p>
+        </div>
+        <div class="controls-row" style="margin:0;">
+          <a class="btn" href="./creators.html">All Creators</a>
+          <a id="prof-x-link" class="x-link" href="#" target="_blank" rel="noopener noreferrer">View on X</a>
+        </div>
+      </div>
+      <div class="controls-row" id="prof-window-btns"></div>
+      <div id="prof-window-kpis"></div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <h3 class="panel-title" style="margin-bottom:10px;">Follower Trend (Dated Snapshots)</h3>
+        <div id="prof-followers"></div>
+      </div>
+      <div class="panel">
+        <h3 class="panel-title" style="margin-bottom:10px;">Best Tracked Posts</h3>
+        <div id="prof-best" class="best-grid"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 class="panel-title" style="margin-bottom:10px;">Tracked Posts History (Metrics Only)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Posted (ET)</th>
+              <th>Type</th>
+              <th class="num">Bookmarks</th>
+              <th class="num">Likes</th>
+              <th class="num">Views</th>
+              <th class="num">Replies</th>
+              <th class="num">Quotes</th>
+              <th class="num">Bookmarks / Like</th>
+              <th>Link</th>
+            </tr>
+          </thead>
+          <tbody id="prof-posts-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+    </main>
+    <footer class="site-footer">
+      <div>
+        <div><strong>Stats from public posts on X. Not affiliated with or endorsed by X.</strong></div>
+        <div>Run by Mack Levine (@Mack_Levine_)</div>
+      </div>
+      <div id="footer-meta">Tracked creators, not all of X. No post text stored on site. No ads.</div>
+    </footer>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>History | X Creator Stats</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-page="history">
+  <div class="wrap">
+    <header class="site-header">
+      <div class="header-top">
+        <div>
+          <div class="brand-kicker">X CREATOR STATS</div>
+          <h1 class="site-title">X Creator Stats</h1>
+          <p class="site-sub">Tracked creators, not all of X. Public metrics and links only. No ads.</p>
+        </div>
+        <div class="status-box">
+          <div class="status-line" id="snapshot-time">Snapshot captured Dec 31, 2026, 8:06 AM ET. Not refreshed automatically yet.</div>
+        </div>
+      </div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link" href="./index.html">Leaderboards</a>
+        <a class="nav-link" href="./creators.html">Creators</a>
+        <a class="nav-link active" href="./history.html">History</a>
+        <a class="nav-link" href="./methods.html">Methods</a>
+      </nav>
+    </header>
+    <div id="app-error" class="notice-bar" style="display:none;"></div>
+    <main>
+      <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title">Daily Snapshots Over Time</h2>
+        <p class="panel-note">Point in time daily pulls showing roster growth and 7 day activity totals.</p>
+        <p class="panel-note" id="history-capture-time"></p>
+      </div>
+    </div>
+    <div id="history-chart" class="chart-list"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Snapshot Time (ET)</th>
+            <th class="num">Tracked Creators</th>
+            <th class="num">Posts in Snapshot</th>
+            <th class="num">Snapshot Bookmarks</th>
+            <th class="num">Snapshot Likes</th>
+            <th>Daily Leader</th>
+          </tr>
+        </thead>
+        <tbody id="history-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+    </main>
+    <footer class="site-footer">
+      <div>
+        <div><strong>Stats from public posts on X. Not affiliated with or endorsed by X.</strong></div>
+        <div>Run by Mack Levine (@Mack_Levine_)</div>
+      </div>
+      <div id="footer-meta">Tracked creators, not all of X. No post text stored on site. No ads.</div>
+    </footer>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
